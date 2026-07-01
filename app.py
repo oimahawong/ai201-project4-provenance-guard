@@ -79,8 +79,9 @@ def signal_1_sentence_variance(text):
     lengths = [len(s.split()) for s in sentences]
     variance = statistics.variance(lengths)
 
-    # Clamp: variance >= 10 → very human-like (score 0), variance 0 → AI-like (score 1)
-    score = max(0.0, min(1.0, 1.0 - (variance / 10.0)))
+    # Clamp: variance >= 100 → very human-like (score 0), variance 0 → AI-like (score 1)
+    # Real text sentence-length variance is typically 30–70; /10 was too small and always clamped to 0.
+    score = max(0.0, min(1.0, 1.0 - (variance / 100.0)))
     return round(score, 3)
 
 
@@ -98,8 +99,9 @@ def signal_2_word_complexity(text):
     long_words = [w for w in words if len(w) > 8]
     ratio = len(long_words) / len(words)
 
-    # ratio >= 0.4 → fully AI-like (score 1.0), ratio 0 → human-like (score 0)
-    score = min(1.0, ratio / 0.4)
+    # ratio >= 0.25 → fully AI-like (score 1.0), ratio 0 → human-like (score 0)
+    # 0.4 was too high; AI text realistically hits ~25% long words, not 40%.
+    score = min(1.0, ratio / 0.25)
     return round(score, 3)
 
 
